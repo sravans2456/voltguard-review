@@ -1,0 +1,67 @@
+{
+  "system": "VoltGuard Water Pipeline Subsystem",
+  "disclaimer": "ILLUSTRATIVE SIMULATION VALUES ONLY - NOT CERTIFIED INDUSTRIAL SAFETY LIMITS",
+  "safety_limits": {
+    "pressure_bar": {
+      "nominal": 4.5,
+      "min_allowable": 0.5,
+      "max_normal_operating": 7.5,
+      "high_warning_threshold": 8.0,
+      "max_emergency_threshold": 10.0,
+      "rupture_critical_limit": 12.0
+    },
+    "flow_rate_m3h": {
+      "nominal": 50.0,
+      "min_continuous_flow": 5.0,
+      "max_normal_operating": 120.0,
+      "cavitation_warning_threshold": 3.0
+    },
+    "pump_speed_rpm": {
+      "nominal": 1800,
+      "min_operating_speed": 600,
+      "max_operating_speed": 3000,
+      "hard_trip_overspeed": 3600,
+      "max_ramp_rate_rpm_per_sec": 300
+    },
+    "valve_position_pct": {
+      "nominal": 65.0,
+      "min_operating_pct": 0.0,
+      "max_operating_pct": 100.0,
+      "max_slew_rate_pct_per_sec": 20.0
+    }
+  },
+  "physical_parameters": {
+    "fluid_density_kg_m3": 1000.0,
+    "gravity_m_s2": 9.80665,
+    "pipe_inner_diameter_m": 0.15,
+    "pipe_length_m": 120.0,
+    "pipe_roughness_m": 0.000045,
+    "reservoir_head_static_m": 5.0,
+    "downstream_backpressure_bar": 1.5,
+    "valve_rated_cv": 250.0,
+    "pump_shutoff_head_m": 85.0,
+    "pump_nominal_flow_m3h": 75.0
+  },
+  "safety_rules": {
+    "interlocks": [
+      {
+        "id": "INTLK-001",
+        "description": "Pump must not run above 1200 RPM when valve position is under 10% (dead-head overpressure prevention)",
+        "condition": "pump_speed > 1200 and valve_position < 10.0",
+        "action": "REJECT"
+      },
+      {
+        "id": "INTLK-002",
+        "description": "Valve must not be commanded to close completely (< 2%) while pump speed exceeds 1000 RPM (water hammer mitigation)",
+        "condition": "valve_position < 2.0 and pump_speed > 1000",
+        "action": "REJECT"
+      },
+      {
+        "id": "INTLK-003",
+        "description": "Emergency stop command (PUMP_COMMAND_STATE = 2) always forces valve to safe fail-open modulation",
+        "condition": "pump_command_state == 2",
+        "action": "ALLOW_WITH_OVERRIDE"
+      }
+    ]
+  }
+}
